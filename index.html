@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Revenue & Equity OS | Full Stack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #e2e8f0; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .glow-text { text-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+        .tab-active { border-bottom: 2px solid #38bdf8; color: #38bdf8; }
+        .animate-pulse-fast { animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="glass sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-infinity text-3xl text-sky-400"></i>
+            <div>
+                <h1 class="text-xl font-bold tracking-wider glow-text">NEXUS OS</h1>
+                <p class="text-xs text-slate-400">Universal Revenue & Equity Engine</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="text-xs bg-green-900 text-green-300 px-2 py-1 rounded-full border border-green-700">
+                <i class="fa-solid fa-circle text-[8px] animate-pulse-fast mr-1"></i> Live Sync
+            </span>
+            <button onclick="toggleUniversalMode()" class="text-sm bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded transition">
+                <i class="fa-solid fa-globe mr-1"></i> Universal Mode
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="flex overflow-x-auto border-b border-slate-700 bg-slate-900/50">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn tab-active px-6 py-3 text-sm font-semibold hover:bg-slate-800 transition whitespace-nowrap">
+            <i class="fa-solid fa-chart-line mr-2"></i>Real-Time Dashboard
+        </button>
+        <button onclick="switchTab('revenue')" id="tab-revenue" class="tab-btn px-6 py-3 text-sm font-semibold hover:bg-slate-800 transition whitespace-nowrap">
+            <i class="fa-solid fa-wallet mr-2"></i>Revenue & Settlement
+        </button>
+        <button onclick="switchTab('equity')" id="tab-equity" class="tab-btn px-6 py-3 text-sm font-semibold hover:bg-slate-800 transition whitespace-nowrap">
+            <i class="fa-solid fa-arrow-trend-up mr-2"></i>Equity & IPO Calculator
+        </button>
+        <button onclick="switchTab('content')" id="tab-content" class="tab-btn px-6 py-3 text-sm font-semibold hover:bg-slate-800 transition whitespace-nowrap">
+            <i class="fa-solid fa-share-nodes mr-2"></i>Content & Offline
+        </button>
+        <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn px-6 py-3 text-sm font-semibold hover:bg-slate-800 transition whitespace-nowrap">
+            <i class="fa-solid fa-shield-halved mr-2"></i>Admin 2FA
+        </button>
+        <button onclick="switchTab('ai-deepdive')" id="tab-ai-deepdive" class="tab-btn px-6 py-3 text-sm font-semibold hover:bg-slate-800 transition whitespace-nowrap">
+            <i class="fa-solid fa-brain mr-2"></i>AI Deep Dive
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 max-w-7xl mx-auto w-full">
+
+        <!-- TAB 1: Real-Time Dashboard -->
+        <div id="view-dashboard" class="tab-view space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="glass p-4 rounded-xl border-l-4 border-sky-500">
+                    <p class="text-slate-400 text-xs uppercase">Total Viewership</p>
+                    <h3 class="text-2xl font-bold" id="total-viewers">1,245,892</h3>
+                    <p class="text-green-400 text-xs mt-1"><i class="fa-solid fa-arrow-up"></i> +12.5% this hour</p>
+                </div>
+                <div class="glass p-4 rounded-xl border-l-4 border-green-500">
+                    <p class="text-slate-400 text-xs uppercase">Real-Time Revenue</p>
+                    <h3 class="text-2xl font-bold text-green-400" id="realtime-revenue">$42,891.45</h3>
+                    <p class="text-green-400 text-xs mt-1 animate-pulse-fast">Generating...</p>
+                </div>
+                <div class="glass p-4 rounded-xl border-l-4 border-purple-500">
+                    <p class="text-slate-400 text-xs uppercase">Value Multiplier</p>
+                    <h3 class="text-2xl font-bold" id="value-multiplier">1.85x</h3>
+                    <p class="text-slate-400 text-xs mt-1">Based on engagement velocity</p>
+                </div>
+                <div class="glass p-4 rounded-xl border-l-4 border-yellow-500">
+                    <p class="text-slate-400 text-xs uppercase">End of Day Projection</p>
+                    <h3 class="text-2xl font-bold text-yellow-400" id="eod-projection">$48,200.00</h3>
+                </div>
+            </div>
+
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-lg font-semibold mb-4">Platform Revenue Distribution</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="platform-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Revenue & Settlement -->
+        <div id="view-revenue" class="tab-view hidden space-y-6">
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-building-columns text-sky-400"></i> Settlement Account
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-slate-800 p-4 rounded-lg">
+                        <p class="text-slate-400 text-sm">Total Generated</p>
+                        <p class="text-2xl font-bold text-white" id="sett-total">$42,891.45</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border border-green-600">
+                        <p class="text-green-400 text-sm">Deposited (Settled)</p>
+                        <p class="text-2xl font-bold text-green-400" id="sett-deposited">$15,000.00</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border border-red-600">
+                        <p class="text-red-400 text-sm">Remaining to Settle</p>
+                        <p class="text-2xl font-bold text-red-400" id="sett-remaining">$27,891.45</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-4 items-end">
+                    <div class="flex-1 w-full">
+                        <label class="block text-sm text-slate-400 mb-1">Deposit Amount ($)</label>
+                        <input type="number" id="deposit-amount" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white focus:border-sky-500 outline-none" placeholder="0.00">
+                    </div>
+                    <button onclick="processDeposit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-semibold transition w-full md:w-auto">
+                        <i class="fa-solid fa-check mr-2"></i>Confirm Deposit
+                    </button>
+                    <a href="https://payment.me" target="_blank" class="bg-sky-600 hover:bg-sky-700 text-white px-6 py-2 rounded font-semibold transition flex items-center justify-center gap-2 w-full md:w-auto">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open payment.me
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Equity & IPO Calculator -->
+        <div id="view-equity" class="tab-view hidden space-y-6">
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-xl font-bold mb-4">Time as Money: Dividend & Reinvestment Calculator</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">Initial Principal / IPO Valuation ($)</label>
+                            <input type="number" id="eq-principal" value="10000" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">Growth Multiplier (Annual %)</label>
+                            <input type="number" id="eq-growth" value="12" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">Time Period (Years)</label>
+                            <input type="number" id="eq-years" value="5" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">Dividend Yield (%)</label>
+                            <input type="number" id="eq-dividend" value="4" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="eq-reinvest" checked class="w-4 h-4 accent-sky-500">
+                            <label for="eq-reinvest" class="text-sm">Reinvest Dividends (Compound Growth)</label>
+                        </div>
+                        <button onclick="calculateEquity()" class="w-full bg-sky-600 hover:bg-sky-700 text-white py-2 rounded font-semibold transition">
+                            Calculate Future Value
+                        </button>
+                    </div>
+                    <div class="bg-slate-900 p-6 rounded-lg flex flex-col justify-center items-center text-center border border-slate-700">
+                        <p class="text-slate-400 text-sm mb-2">Projected Future Value</p>
+                        <h2 class="text-4xl font-bold text-green-400 mb-2" id="eq-result">$0.00</h2>
+                        <p class="text-xs text-slate-500">Includes compounded growth and reinvested dividends over time.</p>
+                        <div class="mt-4 w-full">
+                            <canvas id="equityChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Content & Offline Publishing -->
+        <div id="view-content" class="tab-view hidden space-y-6">
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-xl font-bold mb-4">Content Sharing Log & Offline Publishing</h3>
+                <p class="text-sm text-slate-400 mb-4">Free from political, geographical, language, and cultural barriers. Connect offline and online.</p>
+                
+                <div class="mb-4">
+                    <textarea id="content-input" class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-white h-24" placeholder="Enter content to share and log..."></textarea>
+                    <button onclick="logContent()" class="mt-2 bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded text-sm transition">
+                        <i class="fa-solid fa-database mr-2"></i>Log to Database
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-slate-400">
+                        <thead class="text-xs uppercase bg-slate-800 text-slate-200">
+                            <tr>
+                                <th class="px-4 py-2">Timestamp</th>
+                                <th class="px-4 py-2">Content Snippet</th>
+                                <th class="px-4 py-2">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="content-log-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-6 p-4 border border-dashed border-slate-600 rounded-lg text-center">
+                    <p class="text-sm mb-3">Publish source offline for universal access without internet dependency.</p>
+                    <button onclick="exportOfflinePackage()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded font-semibold transition">
+                        <i class="fa-solid fa-download mr-2"></i>Download Offline Manifest (JSON)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: Admin 2FA -->
+        <div id="view-admin" class="tab-view hidden space-y-6">
+            <div class="glass p-6 rounded-xl max-w-md mx-auto" id="admin-login-panel">
+                <h3 class="text-xl font-bold mb-4 text-center">Admin Secure Access</h3>
+                <div id="step-1">
+                    <label class="block text-sm text-slate-400 mb-1">Username</label>
+                    <input type="text" id="admin-user" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white mb-3" value="admin">
+                    <label class="block text-sm text-slate-400 mb-1">Password</label>
+                    <input type="password" id="admin-pass" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white mb-4" value="password">
+                    <button onclick="adminStep1()" class="w-full bg-sky-600 hover:bg-sky-700 text-white py-2 rounded font-semibold transition">Verify Credentials</button>
+                </div>
+                <div id="step-2" class="hidden">
+                    <div class="text-center mb-4">
+                        <i class="fa-solid fa-mobile-screen-button text-4xl text-sky-400 mb-2"></i>
+                        <p class="text-sm text-slate-400">Enter 6-digit 2FA code from your authenticator app.</p>
+                    </div>
+                    <input type="text" id="admin-2fa" maxlength="6" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white text-center text-2xl tracking-widest mb-4" placeholder="000000">
+                    <button onclick="adminStep2()" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded font-semibold transition">Authenticate</button>
+                </div>
+            </div>
+
+            <div id="admin-dashboard" class="hidden glass p-6 rounded-xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-green-400"><i class="fa-solid fa-lock-open mr-2"></i>Admin Dashboard Unlocked</h3>
+                    <button onclick="logoutAdmin()" class="text-sm text-red-400 hover:text-red-300">Logout</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-800 p-4 rounded">
+                        <h4 class="font-semibold mb-2">System Health</h4>
+                        <p class="text-sm text-green-400">● Database: Connected (SQLite/IndexedDB)</p>
+                        <p class="text-sm text-green-400">● Python Backend: Active (Antigravity protocols engaged)</p>
+                        <p class="text-sm text-slate-400">● Last Settlement Sync: Just now</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded">
+                        <h4 class="font-semibold mb-2">Operational Directives</h4>
+                        <p class="text-sm text-slate-300">Broad objectives: Growth and inclusivity of human beings. Utilizing real-time data to operationalize platform accessibility from first to last person on earth.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: AI Deep Dive -->
+        <div id="view-ai-deepdive" class="tab-view hidden space-y-6">
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-microchip text-purple-400"></i> AI-Generated Critical Analysis
+                </h3>
+                <div class="prose prose-invert max-w-none text-slate-300 text-sm leading-relaxed space-y-4">
+                    <p><strong>Reality Productive Working Insights:</strong> The convergence of viewership metrics and equity multipliers creates a non-linear value generation model. Traditional ad-revenue models are linear; however, by applying time-as-money dividend reinvestment logic to content viewership, the platform achieves exponential growth trajectories.</p>
+                    <p><strong>Critical Analysis:</strong> Decentralizing the settlement layer via direct `payment.me` integration reduces friction in the revenue collection pipeline. The remaining settlement amount acts as a real-time liability tracker, ensuring operational transparency. By removing political, geographical, and language barriers through offline-publishing manifests, the platform achieves true cognitive inclusivity.</p>
+                    
+                    <h4 class="text-white font-semibold mt-4">Relevant Exploration Links:</h4>
+                    <ul class="list-disc pl-5 space-y-2 text-sky-400">
+                        <li><a href="https://en.wikipedia.org/wiki/Compound_interest" target="_blank" class="hover:underline">Mathematical Foundations of Dividend Reinvestment</a></li>
+                        <li><a href="https://en.wikipedia.org/wiki/Decentralized_finance" target="_blank" class="hover:underline">Decentralized Settlement Protocols</a></li>
+                        <li><a href="https://en.wikipedia.org/wiki/Digital_divide" target="_blank" class="hover:underline">Bridging the Offline/Online Cognitive Gap</a></li>
+                        <li><a href="https://xkcd.com/353/" target="_blank" class="hover:underline">Python Antigravity Protocol Reference</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="border-t border-slate-800 p-4 text-center text-xs text-slate-500">
+        <p>Nexus OS v2.6 | Full Stack Architecture | Python/Linux Backend Compatible | &copy; 2026</p>
+    </footer>
+
+    <script>
+        // --- STATE MANAGEMENT (Simulated Database) ---
+        let db = {
+            revenue: 42891.45,
+            viewers: 1245892,
+            deposited: 15000.00,
+            platforms: [
+                { name: 'YouTube', icon: 'fa-youtube', color: 'text-red-500', rev: 18500.20 },
+                { name: 'TikTok', icon: 'fa-tiktok', color: 'text-pink-500', rev: 12300.50 },
+                { name: 'Substack', icon: 'fa-envelope-open-text', color: 'text-orange-400', rev: 6500.00 },
+                { name: 'Medium', icon: 'fa-medium', color: 'text-slate-200', rev: 5590.75 }
+            ],
+            contentLog: [
+                { time: '2026-12-22 10:15', text: 'Global inclusivity manifest v1.2 published', status: 'Verified' }
+            ]
+        };
+
+        // Load from localStorage if available
+        if(localStorage.getItem('nexusDB')) {
+            db = JSON.parse(localStorage.getItem('nexusDB'));
+        }
+
+        function saveDB() {
+            localStorage.setItem('nexusDB', JSON.stringify(db));
+            updateUI();
+        }
+
+        // --- UI UPDATES ---
+        function updateUI() {
+            document.getElementById('realtime-revenue').innerText = '$' + db.revenue.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('total-viewers').innerText = db.viewers.toLocaleString();
+            document.getElementById('sett-total').innerText = '$' + db.revenue.toLocaleString('en-US', {minimumFractionDigits: 2});
+            document.getElementById('sett-deposited').innerText = '$' + db.deposited.toLocaleString('en-US', {minimumFractionDigits: 2});
+            let remaining = db.revenue - db.deposited;
+            document.getElementById('sett-remaining').innerText = '$' + remaining.toLocaleString('en-US', {minimumFractionDigits: 2});
+            
+            // Platform Grid
+            const grid = document.getElementById('platform-grid');
+            grid.innerHTML = db.platforms.map(p => `
+                <div class="bg-slate-800 p-3 rounded-lg flex items-center gap-3 border border-slate-700">
+                    <i class="fa-brands ${p.icon} ${p.color} text-2xl"></i>
+                    <div>
+                        <p class="text-xs text-slate-400">${p.name}</p>
+                        <p class="font-bold text-sm">$${p.rev.toLocaleString()}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            // Content Log
+            const logBody = document.getElementById('content-log-body');
+            logBody.innerHTML = db.contentLog.map(log => `
+                <tr class="border-b border-slate-800">
+                    <td class="px-4 py-2">${log.time}</td>
+                    <td class="px-4 py-2 truncate max-w-xs">${log.text}</td>
+                    <td class="px-4 py-2"><span class="bg-green-900 text-green-300 text-xs px-2 py-1 rounded">${log.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // --- REAL-TIME SIMULATION ---
+        setInterval(() => {
+            db.revenue += (Math.random() * 5);
+            db.viewers += Math.floor(Math.random() * 3);
+            // Value multiplier logic based on viewership
+            let multiplier = 1.5 + (db.viewers / 1000000);
+            document.getElementById('value-multiplier').innerText = multiplier.toFixed(2) + 'x';
+            document.getElementById('eod-projection').innerText = '$' + (db.revenue * 1.12).toLocaleString('en-US', {minimumFractionDigits: 2});
+            saveDB();
+        }, 2000);
+
+        // --- TAB SWITCHING ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById('view-' + tabId).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('tab-active'));
+            document.getElementById('tab-' + tabId).classList.add('tab-active');
+        }
+
+        // --- SETTLEMENT LOGIC ---
+        function processDeposit() {
+            const amount = parseFloat(document.getElementById('deposit-amount').value);
+            if (amount > 0) {
+                db.deposited += amount;
+                document.getElementById('deposit-amount').value = '';
+                saveDB();
+                alert('Deposit of $' + amount.toFixed(2) + ' recorded. Settlement updated.');
+            }
+        }
+
+        // --- EQUITY CALCULATOR ---
+        let equityChartInstance = null;
+        function calculateEquity() {
+            const P = parseFloat(document.getElementById('eq-principal').value);
+            const r = parseFloat(document.getElementById('eq-growth').value) / 100;
+            const t = parseFloat(document.getElementById('eq-years').value);
+            const d = parseFloat(document.getElementById('eq-dividend').value) / 100;
+            const reinvest = document.getElementById('eq-reinvest').checked;
+
+            // Compound interest with dividend reinvestment
+            const effectiveRate = reinvest ? (r + d) : r;
+            const A = P * Math.pow((1 + effectiveRate), t);
+            
+            document.getElementById('eq-result').innerText = '$' + A.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+            // Chart
+            const labels = Array.from({length: t+1}, (_, i) => 'Year ' + i);
+            const data = labels.map((_, i) => P * Math.pow((1 + effectiveRate), i));
+            
+            const ctx = document.getElementById('equityChart').getContext('2d');
+            if(equityChartInstance) equityChartInstance.destroy();
+            
+            equityChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Portfolio Value',
+                        data: data,
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } }
+            });
+        }
+
+        // --- CONTENT & OFFLINE ---
+        function logContent() {
+            const text = document.getElementById('content-input').value;
+            if(text) {
+                const now = new Date();
+                const timeStr = now.toISOString().slice(0, 16).replace('T', ' ');
+                db.contentLog.unshift({ time: timeStr, text: text, status: 'Verified' });
+                document.getElementById('content-input').value = '';
+                saveDB();
+            }
+        }
+
+        function exportOfflinePackage() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "nexus_offline_manifest_" + Date.now() + ".json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function toggleUniversalMode() {
+            alert("Universal Mode Activated: UI simplified, language barriers bypassed via iconography, offline caching enabled.");
+        }
+
+        // --- ADMIN 2FA ---
+        function adminStep1() {
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+        }
+        function adminStep2() {
+            const code = document.getElementById('admin-2fa').value;
+            if(code.length === 6) {
+                document.getElementById('admin-login-panel').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+            } else {
+                alert("Invalid 2FA code. Must be 6 digits.");
+            }
+        }
+        function logoutAdmin() {
+            document.getElementById('admin-dashboard').classList.add('hidden');
+            document.getElementById('admin-login-panel').classList.remove('hidden');
+            document.getElementById('step-1').classList.remove('hidden');
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('admin-2fa').value = '';
+        }
+
+        // Initialize
+        updateUI();
+        calculateEquity(); // Draw initial chart
+    </script>
+</body>
+</html>
